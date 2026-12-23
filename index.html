@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ramzi-PT</title>
-<meta name="claude:search" content="Ramzi-PT는 운동 영상을 올리면 브라우저 안에서 몸 관절을 찾아 관절선을 그리고 스쿼트 반복 수와 무릎 각도를 보여 주는 모바일 웹 앱 프로토타입입니다. 세트와 휴식을 순서대로 세고 꾹 눌러 순서를 바꾸는 운동 타이머와 운동 메모도 있습니다. 천천히 움직이는 분홍·보라·복숭아·하늘색 그라데이션 배경에 여러 색 하트·별·달 픽셀 장식과 레트로 컴퓨터 창, 픽셀 말풍선 스티커 버튼, 도트 캐릭터를 쓴 귀여운 8비트 픽셀 아트 스타일의 홈트·헬스 PT 앱입니다.">
+<meta name="claude:search" content="Ramzi-PT는 운동 영상을 올리면 브라우저 안에서 몸 관절을 찾아 관절선을 그리고 스쿼트 반복 수와 무릎 각도를 보여 주는 모바일 웹 앱 프로토타입입니다. 운동과 휴식을 순서대로 세고, 타이머 묶음을 세트로 저장·불러오며 꾹 눌러 순서를 바꾸는 운동 타이머와 운동 메모도 있습니다. 천천히 움직이는 분홍·보라·복숭아·하늘색 그라데이션 배경에 여러 색 하트·별·달 픽셀 장식과 레트로 컴퓨터 창, 픽셀 말풍선 스티커 버튼, 도트 캐릭터를 쓴 귀여운 8비트 픽셀 아트 스타일의 홈트·헬스 PT 앱입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css">
 <style>
 :root{color-scheme:light dark;
@@ -48,6 +48,9 @@ text-shadow:3px 0 var(--line),-3px 0 var(--line),0 3px var(--line),0 -3px var(--
 .wbar i:nth-child(1){background:var(--pink)}.wbar i:nth-child(2){background:var(--lemon)}.wbar i:nth-child(3){background:var(--mint)}
 .wbar span{flex:1;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wbar span{padding-right:54px}
+.tbar span{padding:0 4px;text-align:left}.tbar span small{font-weight:400;opacity:.75;margin-left:6px}
+.wbtn{flex:none;min-height:30px;padding:0 9px;border:0;background:var(--win);color:var(--ink);font-family:inherit;font-weight:700;font-size:13px;line-height:1;margin:2px;box-shadow:0 0 0 2px var(--line),inset 0 -3px 0 light-dark(#e3d6ff,#3d2a6e);cursor:pointer}
+.wbtn:active{transform:translateY(2px);box-shadow:0 0 0 2px var(--line)}
 .wb{padding:18px 16px 20px;display:grid;gap:16px}
 h2{font:700 30px/1.15 Galmuri11,sans-serif;margin:0}
 .view[hidden]{display:none}
@@ -138,6 +141,11 @@ text-shadow:3px 0 var(--line),-3px 0 var(--line),0 3px var(--line),0 -3px var(--
 .ib{width:48px;height:34px;padding:0;border:0;border-radius:10px;display:grid;place-items:center;background:var(--win);margin:3px;box-shadow:0 0 0 3px var(--line),inset 0 -4px 0 light-dark(#e3d6ff,#3d2a6e)}
 .ib:active{box-shadow:0 0 0 3px var(--line);transform:translateY(2px)}
 .adds{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.slist{list-style:none;padding:0;margin:0;display:grid;gap:14px}
+.slist li{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:10px 12px;background:var(--field);box-shadow:0 0 0 3px var(--line);margin:3px}
+.slist li.on{background:light-dark(#fff4b8,#4a3d10)}
+.slist b{display:block;overflow-wrap:anywhere}.slist .note{margin:2px 0 0;font-size:13px}
+.slist .btn{min-height:40px;padding:0 12px;font-size:14px}
 /* plan */
 .memos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 16px}
 .memo{padding:14px;text-align:left;min-height:140px;display:flex;flex-direction:column;gap:6px;color:var(--dark);margin:3px;font-weight:400}
@@ -234,7 +242,8 @@ text-shadow:3px 0 var(--line),-3px 0 var(--line),0 3px var(--line),0 -3px var(--
 
 <section class="view" id="v-timer" hidden>
 <div class="win px">
-<div class="wbar" aria-hidden="true"><i></i><i></i><i></i><span>timer.exe</span></div>
+<div class="wbar tbar"><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><span id="setNm" title="세트"></span>
+<button class="wbtn" id="setSave">세트 저장</button><button class="wbtn" id="setLoad">불러오기</button></div>
 <div class="wb clock">
 <div class="now" id="tNow">준비</div>
 <div class="t" id="tBig">00:00</div>
@@ -251,7 +260,7 @@ text-shadow:3px 0 var(--line),-3px 0 var(--line),0 3px var(--line),0 -3px var(--
 </div>
 <ul class="items" id="tList"></ul>
 <div class="adds">
-<button class="btn px" id="addSet"><i data-spr="plus" data-s="3"></i>세트 추가</button>
+<button class="btn px" id="addSet"><i data-spr="plus" data-s="3"></i>운동 추가</button>
 <button class="btn px" id="addRest"><i data-spr="plus" data-s="3"></i>휴식 추가</button>
 </div>
 </section>
@@ -541,27 +550,29 @@ $('#restart').addEventListener('click',()=>{vid.currentTime=0});
 /* ---------- timer ---------- */
 const setPause=p=>{const b=$('#tPause');b.querySelector('span').textContent=p?'계속':'일시정지';b.querySelector('svg').outerHTML=spr(SP[p?'play':'pause'],2)};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-let items=ls.get('rz-timer',null)||[['set','세트 1',45],['rest','휴식',30],['set','세트 2',45],['rest','휴식',30],['set','세트 3',45]].map(([type,name,sec])=>({id:uid(),type,name,sec,on:true}));
-const save=()=>ls.set('rz-timer',items);
+let items=ls.get('rz-timer',null)||[['set','운동 1',45],['rest','휴식',30],['set','운동 2',45],['rest','휴식',30],['set','운동 3',45]].map(([type,name,sec])=>({id:uid(),type,name,sec,on:true}));
+/* "세트" used to name a single exercise timer; it now means a saved group of timers */
+items.forEach(it=>{if(it.type==='set')it.name=it.name.replace(/^세트(?=\s*\d*$)/,'운동')});
+const save=()=>{ls.set('rz-timer',items);drawSetBar()};
 const mmss=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0');
 let run=null,tick=null,actx=null;
 const trash=spr(SP.trash,3);
 function drawItems(){$('#tList').innerHTML=items.map(it=>`<li class="item px${it.on?'':' off'}${run&&run.q[run.i]===it.id?' cur':''}" data-id="${it.id}" data-type="${it.type}">
-<div><div class="nmw">${it.type==='set'?`<span class="tag">세트</span><input class="nm" value="${esc(it.name)}" aria-label="이름" id="nm-${it.id}">`:'<span class="tag">휴식</span>'}${it.on?'':'<span class="tag skip">건너뜀</span>'}</div>
+<div><div class="nmw">${it.type==='set'?`<span class="tag">운동</span><input class="nm" value="${esc(it.name)}" aria-label="이름" id="nm-${it.id}">`:'<span class="tag">휴식</span>'}${it.on?'':'<span class="tag skip">건너뜀</span>'}</div>
 <div class="tm"><input type="number" inputmode="numeric" min="0" max="99" value="${Math.floor(it.sec/60)}" data-k="m" aria-label="분" id="m-${it.id}">분
 <input type="number" inputmode="numeric" min="0" max="59" value="${it.sec%60}" data-k="s" aria-label="초" id="s-${it.id}">초</div></div>
 <div class="act"><button class="tog" role="switch" aria-checked="${it.on}" aria-label="${esc(it.name)} 사용 (끄면 건너뜀)"></button>
-<button class="ib" data-del aria-label="${esc(it.name)} 삭제">${trash}</button></div></li>`).join('')||'<li class="empty px">타이머가 없어요. 아래에서 세트나 휴식을 추가하세요.</li>'}
+<button class="ib" data-del aria-label="${esc(it.name)} 삭제">${trash}</button></div></li>`).join('')||'<li class="empty px">타이머가 없어요. 아래에서 운동이나 휴식을 추가하세요.</li>'}
 const find=el=>items.find(x=>x.id===el.closest('[data-id]')?.dataset.id);
 $('#tList').addEventListener('click',ev=>{const it=find(ev.target);if(!it)return;
 if(ev.target.closest('.tog')){const was=!!run;it.on=!it.on;save();if(run&&run.cur===it&&!it.on){run.i++;run.paused=false;setPause(false);startItem()}else drawItems();if(!was)idle();else if(run)render()}
 if(ev.target.closest('[data-del]')){const i=items.indexOf(it);items.splice(i,1);save();drawItems();if(!run)idle();
 toast(`"${it.name}" 삭제됨`,()=>{items.splice(i,0,it);save();drawItems();if(!run)idle()})}});
 $('#tList').addEventListener('change',ev=>{const it=find(ev.target);if(!it)return;const li=ev.target.closest('li');
-if(ev.target.classList.contains('nm'))it.name=ev.target.value.trim()||(it.type==='set'?'세트':'휴식');
+if(ev.target.classList.contains('nm'))it.name=ev.target.value.trim()||(it.type==='set'?'운동':'휴식');
 else{const m=Math.max(0,Math.min(99,+li.querySelector('[data-k=m]').value||0)),s=Math.max(0,Math.min(59,+li.querySelector('[data-k=s]').value||0));it.sec=m*60+s}
 save();if(!run)idle()});
-function add(type){const n=items.filter(x=>x.type==='set').length+1;items.push({id:uid(),type,name:type==='set'?'세트 '+n:'휴식',sec:type==='set'?45:30,on:true});save();drawItems();if(!run)idle()}
+function add(type){const n=items.filter(x=>x.type==='set').length+1;items.push({id:uid(),type,name:type==='set'?'운동 '+n:'휴식',sec:type==='set'?45:30,on:true});save();drawItems();if(!run)idle()}
 /* long-press to drag-reorder */
 {const tl=$('#tList');let pend=null,drag=null;
 const cancelPend=()=>{if(pend){clearTimeout(pend.t);pend=null}};
@@ -629,13 +640,14 @@ if(mode==='db'){try{await dbRef.doc(dbBase+'/'+m.id).delete()}catch(e){toast('�
 toast(`"${m.title||'제목 없음'}" 삭제됨`,()=>putMemo(m))}
 const sheet=$('#sheet'),sin=$('#sheetIn');
 const close=()=>sheet.classList.add('hide');
+const sheetTitle=(t,v='')=>{sheet.querySelector('.wbar span').textContent=t;sin.dataset.v=v};
 sheet.addEventListener('click',ev=>{if(ev.target===sheet)close()});
 addEventListener('keydown',ev=>{if(ev.key==='Escape')close()});
-function view(m){sin.innerHTML=`<p class="note">${fmt(m.updated)}</p><h3></h3><div class="body"></div>
+function view(m){sheetTitle('memo.txt');sin.innerHTML=`<p class="note">${fmt(m.updated)}</p><h3></h3><div class="body"></div>
 <div class="row"><button class="btn px cta" id="mEdit">수정</button><button class="btn px" id="mDel">삭제</button><button class="btn px" id="mClose">닫기</button></div>`;
 sin.querySelector('h3').textContent=m.title||'제목 없음';sin.querySelector('.body').textContent=m.body;sheet.classList.remove('hide');
 $('#mEdit').onclick=()=>edit(m);$('#mDel').onclick=()=>{close();delMemo(m)};$('#mClose').onclick=close;$('#mClose').focus()}
-function edit(m){const n=!m;m=m||{id:uid(),title:'',body:'',created:Date.now(),ord:Math.min(0,...memos.map(x=>x.ord??0))-1};
+function edit(m){sheetTitle('memo.txt');const n=!m;m=m||{id:uid(),title:'',body:'',created:Date.now(),ord:Math.min(0,...memos.map(x=>x.ord??0))-1};
 sin.innerHTML=`<h3>${n?'새 메모':'메모 수정'}</h3><input id="mT" placeholder="제목" aria-label="제목"><textarea id="mB" placeholder="내용 (예: 월 하체 · 스쿼트 5세트)" aria-label="내용"></textarea>
 <div class="row"><button class="btn px cta" id="mSave">저장</button><button class="btn px" id="mCancel">취소</button></div>`;
 $('#mT').value=m.title;$('#mB').value=m.body;sheet.classList.remove('hide');$('#mT').focus();
@@ -643,6 +655,39 @@ $('#mSave').onclick=()=>{const t=$('#mT').value.trim(),b=$('#mB').value.trim();i
 const nm={...m,title:t,body:b,updated:Date.now()};putMemo(nm);close();toast(n?'메모를 저장했어요':'메모를 고쳤어요')};
 $('#mCancel').onclick=()=>n?close():view(m)}
 $('#mAdd').addEventListener('click',()=>edit());
+/* ---------- sets: a named group of timers ---------- */
+let sets=ls.get('rz-sets',[]),curSet=ls.get('rz-cur-set',null);
+const strip=l=>l.map(({type,name,sec,on})=>({type,name,sec,on}));
+const saveSets=()=>{ls.set('rz-sets',sets);ls.set('rz-cur-set',curSet);drawSetBar()};
+const getSet=()=>sets.find(x=>x.id===curSet);
+const sumSet=l=>{const w=l.filter(x=>x.type==='set').length,r=l.length-w,t=l.filter(x=>x.on).reduce((a,x)=>a+x.sec,0);return `운동 ${w} · 휴식 ${r} · 총 ${mmss(t)}`};
+function drawSetBar(){const el=$('#setNm');if(!el)return;const c=getSet();
+el.innerHTML=c?esc(c.name)+(JSON.stringify(strip(items))!==JSON.stringify(c.items)?'<small>(수정됨)</small>':''):'새 세트<small>저장 안 됨</small>';el.title=c?c.name:'저장 안 된 세트'}
+function saveSetSheet(){sheetTitle('sets.dat');const c=getSet();
+sin.innerHTML=`<h3>세트 저장</h3><p class="note">지금 타이머 ${items.length}개(${sumSet(items)})를 한 세트로 저장해요. 같은 이름이 있으면 덮어써요.</p>
+<input id="sN" maxlength="30" placeholder="세트 이름 (예: 하체 루틴)" aria-label="세트 이름">
+<div class="row"><button class="btn px cta" id="sOk">저장</button><button class="btn px" id="sNo">취소</button></div>`;
+const inp=$('#sN'),ok=$('#sOk'),upd=()=>{ok.textContent=sets.some(x=>x.name===inp.value.trim())?'덮어쓰기':'저장'};
+inp.value=c?c.name:'';upd();inp.addEventListener('input',upd);inp.addEventListener('keydown',e=>{if(e.key==='Enter')ok.click()});
+sheet.classList.remove('hide');inp.focus();inp.select();
+ok.onclick=()=>{const name=inp.value.trim();if(!name){inp.focus();return}if(!items.length){toast('저장할 타이머가 없어요');return}
+let s=sets.find(x=>x.name===name);const over=!!s;if(!s){s={id:uid(),name};sets.push(s)}
+s.items=strip(items);s.updated=Date.now();curSet=s.id;saveSets();close();toast(over?`"${name}" 세트를 덮어썼어요`:`"${name}" 세트를 저장했어요`)};
+$('#sNo').onclick=close}
+function loadSetSheet(){sheetTitle('sets.dat','load');
+const l=[...sets].sort((a,b)=>b.updated-a.updated);
+sin.innerHTML=`<h3>세트 불러오기</h3>`+(l.length?`<p class="note">불러오면 지금 타이머 목록이 그 세트로 바뀌어요.</p><ul class="slist">${l.map(s=>`<li class="${s.id===curSet?'on':''}" data-sid="${esc(s.id)}"><div><b>${esc(s.name)}</b><p class="note">${sumSet(s.items)}</p></div>
+<button class="btn px cta" data-load>불러오기</button><button class="ib" data-sdel aria-label="${esc(s.name)} 세트 삭제">${trash}</button></li>`).join('')}</ul>`
+:`<p class="note">저장한 세트가 없어요. 타이머를 구성한 뒤 "세트 저장"을 눌러 보세요.</p>`)+`<div class="row"><button class="btn px" id="sNo">닫기</button></div>`;
+sheet.classList.remove('hide');$('#sNo').onclick=close;$('#sNo').focus();
+sin.querySelector('.slist')?.addEventListener('click',ev=>{const li=ev.target.closest('[data-sid]');if(!li)return;const s=sets.find(x=>x.id===li.dataset.sid);if(!s)return;
+if(ev.target.closest('[data-load]')){if(run){toast('타이머를 중지한 뒤 불러와 주세요');return}
+const prev=items,prevCur=curSet;items=s.items.map(x=>({...x,id:uid()}));curSet=s.id;save();saveSets();drawItems();idle();close();
+toast(`"${s.name}" 세트를 불러왔어요`,()=>{if(run)return;items=prev;curSet=prevCur;save();saveSets();drawItems();idle()})}
+if(ev.target.closest('[data-sdel]')){const i=sets.indexOf(s),wasCur=curSet===s.id;sets.splice(i,1);if(wasCur)curSet=null;saveSets();loadSetSheet();
+toast(`"${s.name}" 세트 삭제됨`,()=>{sets.splice(i,0,s);if(wasCur)curSet=s.id;saveSets();if(!sheet.classList.contains('hide')&&sin.dataset.v==='load')loadSetSheet()})}})}
+$('#setSave').addEventListener('click',saveSetSheet);$('#setLoad').addEventListener('click',loadSetSheet);
+
 {const g=$('#guide'),gc=()=>{g.classList.add('hide');$('#infoBtn').focus()};
 $('#infoBtn').addEventListener('click',()=>{g.classList.remove('hide');$('#gClose').focus()});
 $('#gClose').addEventListener('click',gc);g.addEventListener('click',ev=>{if(ev.target===g)gc()});
@@ -677,7 +722,7 @@ ml.addEventListener('contextmenu',e=>{if(e.target.closest('.memo'))e.preventDefa
 document.addEventListener('touchmove',e=>{if(drag&&e.cancelable)e.preventDefault()},{passive:false});}
 $('#mList').addEventListener('click',ev=>{if(mNoClick)return;if(ev.target.closest('[data-new]'))return edit();const b=ev.target.closest('.memo');if(b){const m=memos.find(x=>x.id===b.dataset.id);if(m)view(m)}});
 
-resetCount();drawItems();idle();drawMemos();
+resetCount();drawItems();idle();drawSetBar();drawMemos();
 (async()=>{try{if(!window.claude?.use)return;const [db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);if(!db||!user)return;
 const id=await user.id();if(!id)return;dbBase='data/users/'+id;dbRef=db;let migrated=false;
 db.collection(dbBase).onSnapshot(s=>{const remote=s.docs.map(d=>({...d.data(),id:d.data().id||d.id}));
